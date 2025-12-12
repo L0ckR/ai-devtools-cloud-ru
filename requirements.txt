@@ -2,3 +2,4 @@ pytest
 pyyaml
 httpx
 requests
+openai>=1.14.0

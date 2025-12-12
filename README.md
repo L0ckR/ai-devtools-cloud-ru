@@ -11,6 +11,7 @@ TestOps Copilot — агентная система на базе Cloud.ru Evolu
 - `testops_copilot/` — основной пакет:
   - модели и шаблоны Allure (`case_models.py`, `templates.py`);
   - интеграции GitLab и Allure TestOps (`gitlab_export.py`, `allure_testops.py`);
+  - клиент LLM для Cloud.ru Evolution (`llm_client.py`);
   - парсеры входных данных (`ui_parser.py`, `openapi_importer.py`);
   - оркестратор высокого уровня (`copilot.py`) для сборки промптов и публикации артефактов.
 - `docs/` — архитектура, цепочки вызовов backend и промпт-шаблоны.
@@ -27,9 +28,16 @@ TestOps Copilot — агентная система на базе Cloud.ru Evolu
    ```python
    from pathlib import Path
 
-   from testops_copilot import AllureMetadata, ParameterSet, TestCaseTemplate, TestOpsCopilot
+   from testops_copilot import (
+       AllureMetadata,
+       LLMClient,
+       ParameterSet,
+       TestCaseTemplate,
+       TestOpsCopilot,
+   )
 
-   copilot = TestOpsCopilot()
+   llm = LLMClient(api_key="<evolution-api-key>", base_url="https://gigachat.devices.sbercloud.ru")
+   copilot = TestOpsCopilot(llm_client=llm)
    scenario = copilot.parse_ui_outline(
        """
        Page: Price calculator landing — hero, navigation
@@ -41,6 +49,7 @@ TestOps Copilot — агентная система на базе Cloud.ru Evolu
    )
 
    ui_prompt = copilot.build_ui_prompt(scenario)
+   ui_cases = copilot.generate_ui_cases(ui_prompt)
 
    template = TestCaseTemplate(
        name="compute_disk_creation",
@@ -64,6 +73,7 @@ TestOps Copilot — агентная система на базе Cloud.ru Evolu
 
    rendered = copilot.render_case(template)
    print(ui_prompt)
+   print(ui_cases)
    print(rendered)
    ```
 
@@ -71,10 +81,23 @@ TestOps Copilot — агентная система на базе Cloud.ru Evolu
    ```python
    api_spec = copilot.load_openapi(Path("openapi-v3.yaml"))
    api_prompt = copilot.build_api_prompt(api_spec, resources=["vms", "disks", "flavors"])
+   api_cases = copilot.generate_api_cases(api_prompt)
+
    print(api_prompt)
+    print(api_cases)
    ```
 
-4. Опубликуйте файл в GitLab и импортируйте в Allure (опционально):
+4. Получите эмбеддинги требований для дедупликации или Coverage Radar:
+   ```python
+   requirements = [
+       "VM creation requires name, image and flavor",
+       "Delete disk returns 204 when removal succeeds",
+   ]
+   vectors = copilot.embed_requirements(requirements)
+   print(vectors)
+   ```
+
+5. Опубликуйте файл в GitLab и импортируйте в Allure (опционально):
    ```python
    from testops_copilot import AllureTestOpsClient, GitLabExporter
 

@@ -16,6 +16,7 @@ from .allure_testops import AllureTestOpsClient
 from .case_models import TestCaseTemplate
 from .gitlab_export import GitLabExporter
 from .openapi_importer import OpenAPINormalized, OpenAPINormalizer
+from .llm_client import LLMClient
 from .templates import render_test_case
 from .ui_parser import UIScenario, UIScenarioParser
 
@@ -38,9 +39,11 @@ class TestOpsCopilot:
         self,
         gitlab_exporter: Optional[GitLabExporter] = None,
         allure_client: Optional[AllureTestOpsClient] = None,
+        llm_client: Optional[LLMClient] = None,
     ) -> None:
         self.gitlab_exporter = gitlab_exporter
         self.allure_client = allure_client
+        self.llm_client = llm_client
         self.ui_parser = UIScenarioParser()
         self.openapi_normalizer = OpenAPINormalizer()
 
@@ -109,6 +112,55 @@ class TestOpsCopilot:
 
         lines.append("Return Python code blocks ready for linting and CI.")
         return "\n".join(line for line in lines if line.strip())
+
+    def generate_ui_cases(
+        self,
+        prompt: str,
+        model: str = "ai-sage/GigaChat3-10B-A1.8B",
+        max_tokens: int = 2500,
+        temperature: float = 0.5,
+        top_p: float = 0.95,
+    ) -> str:
+        """Call LLM to generate UI-focused Allure TestOps cases."""
+
+        if not self.llm_client:
+            raise ValueError("LLM client is not configured")
+        return self.llm_client.generate_cases(
+            prompt=prompt,
+            model=model,
+            max_tokens=max_tokens,
+            temperature=temperature,
+            top_p=top_p,
+        )
+
+    def generate_api_cases(
+        self,
+        prompt: str,
+        model: str = "ai-sage/GigaChat3-10B-A1.8B",
+        max_tokens: int = 2500,
+        temperature: float = 0.5,
+        top_p: float = 0.95,
+    ) -> str:
+        """Call LLM to generate API cases and automation snippets."""
+
+        if not self.llm_client:
+            raise ValueError("LLM client is not configured")
+        return self.llm_client.generate_cases(
+            prompt=prompt,
+            model=model,
+            max_tokens=max_tokens,
+            temperature=temperature,
+            top_p=top_p,
+        )
+
+    def embed_requirements(
+        self, requirements: Sequence[str], model: str = "Qwen/Qwen3-Embedding-0.6B"
+    ) -> Sequence[Sequence[float]]:
+        """Embed requirement texts for coverage or clustering tasks."""
+
+        if not self.llm_client:
+            raise ValueError("LLM client is not configured")
+        return self.llm_client.embed(texts=requirements, model=model)
 
     def render_case(self, template: TestCaseTemplate) -> str:
         """Render a test template into executable pytest code."""
