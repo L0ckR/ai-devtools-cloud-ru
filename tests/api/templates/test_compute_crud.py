@@ -1,7 +1,14 @@
 import uuid
+import os
 from typing import Dict, Any
 
 import pytest
+
+
+pytestmark = pytest.mark.skipif(
+    not os.getenv("RUN_LIVE_COMPUTE_TESTS"),
+    reason="Live Evolution Compute API is not available in CI",
+)
 
 
 RESOURCE_MATRIX = [
