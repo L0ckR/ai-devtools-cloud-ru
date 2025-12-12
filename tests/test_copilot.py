@@ -25,7 +25,7 @@ def test_ui_prompt_includes_outline_details():
 
 
 def test_api_prompt_lists_resources(tmp_path: Path):
-    spec_path = tmp_path / "sample_openapi.yaml"
+    spec_path: Path = tmp_path / "sample_openapi.yaml"
     spec_path.write_text(
         yaml.safe_dump(
             {
