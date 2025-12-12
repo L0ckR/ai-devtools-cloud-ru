@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 const annotations = [
-  { type: 'project', description: process.env.TESTOPS_PROJECT || 'price-calculator' },
+  { type: 'project', description: process.env.TESTOPS_PROJECT || 'cloud-calculator' },
   { type: 'test_plan', description: process.env.TESTOPS_PLAN || 'main-user-journey' },
 ];
 

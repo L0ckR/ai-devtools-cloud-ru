@@ -1,6 +1,6 @@
-# Test templates for Cloud.ru Price Calculator & Evolution Compute API
+# Test templates for Cloud.ru Calculator & Evolution Compute API
 
-This folder contains reusable templates to bootstrap UI (Playwright) and API (pytest + httpx) coverage. Each template is linked to a case entry in `tests/cases/test_cases.yaml` and relies on environment settings from `config/env.example.json` (override with your own file).
+This folder contains reusable templates to bootstrap UI (Playwright) and API (pytest + httpx) coverage for the live calculator at https://cloud.ru/calculator. Each template is linked to a case entry in `tests/cases/test_cases.yaml` and relies on environment settings from `config/env.example.json` (override with your own file).
 
 ## Environment configuration
 
