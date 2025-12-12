@@ -1,0 +1,38 @@
+ui:
+  - id: UI-01
+    title: Main user journey - catalog to order
+    template: tests/ui/templates/main_user_journey.spec.ts
+    env_keys:
+      - ui.base_url
+      - ui.storage_state
+      - ui.auth.email
+      - ui.auth.password
+    notes: "Covers login → catalog → calculator → order confirmation"
+  - id: UI-02
+    title: Interactive calculators recalc totals
+    template: tests/ui/templates/calculator_interactions.spec.ts
+    env_keys:
+      - ui.base_url
+      - ui.project
+      - ui.test_plan
+api:
+  - id: API-VM-CRUD
+    title: Evolution Compute VM CRUD
+    template: tests/api/templates/test_compute_crud.py::test_crud_resource[vm]
+    env_keys:
+      - api.base_url
+      - api.token
+      - api.project_id
+  - id: API-DISK-CRUD
+    title: Evolution Compute Disk CRUD
+    template: tests/api/templates/test_compute_crud.py::test_crud_resource[disk]
+    env_keys:
+      - api.base_url
+      - api.token
+      - api.project_id
+  - id: API-FLAVOR-CRUD
+    title: Evolution Compute Flavor CRUD
+    template: tests/api/templates/test_compute_crud.py::test_crud_resource[flavor]
+    env_keys:
+      - api.base_url
+      - api.token
