@@ -17,6 +17,7 @@ TestOps Copilot — агентная система на базе Cloud.ru Evolu
 - `docs/` — архитектура, цепочки вызовов backend и промпт-шаблоны.
 - `openapi-v3.yaml` — публичная спецификация Evolution Compute для API кейсов.
 - `tests/` — базовые проверки рендеринга шаблонов и интеграций.
+- `frontend/` — React + TypeScript интерфейс для загрузки требований, запуска генерации и экспорта тестов (Vite).
 
 ## Быстрый старт
 1. Установите зависимости:
@@ -120,6 +121,23 @@ TestOps Copilot — агентная система на базе Cloud.ru Evolu
    )
    copilot.import_into_allure([rendered])
    ```
+
+## Запуск фронтенда
+1. Создайте файл конфигурации из примера и добавьте токены LLM, GitLab и Allure, а также адрес backend:
+   ```bash
+   cd frontend
+   cp .env.example .env
+   # Обновите VITE_API_BASE_URL, VITE_LLM_TOKEN, VITE_GITLAB_TOKEN, VITE_ALLURE_TOKEN
+   ```
+
+2. Установите зависимости NodeJS и запустите Vite в режиме разработки:
+   ```bash
+   npm install
+   npm run dev
+   ```
+
+3. Интерфейс будет доступен по умолчанию на http://localhost:5173. Он поддерживает загрузку UI-описаний/OpenAPI,
+   выбор модели и температуры, запуск генерации/валидации тестов, а также экспорт артефактов в GitLab и Allure.
 
 ## Дополнительные материалы
 - Архитектура и контракты API: `docs/architecture.md`
