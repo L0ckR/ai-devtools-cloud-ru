@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 import fs from 'fs';
 
-const baseURL = process.env.PLAYWRIGHT_BASE_URL || 'https://price-calculator.cloud.ru';
+const baseURL = process.env.PLAYWRIGHT_BASE_URL || 'https://cloud.ru';
 const storageState = process.env.PLAYWRIGHT_STORAGE || './.auth/state.json';
 
 function ensureStorageStateHint(path: string) {
@@ -22,6 +22,7 @@ export default defineConfig({
   use: {
     baseURL,
     storageState,
+    testIdAttribute: 'data-test-id',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
   },

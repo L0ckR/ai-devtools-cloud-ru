@@ -1,49 +1,48 @@
 import { test, expect } from '@playwright/test';
 
-const calculators = [
-  {
-    name: 'Evolution Compute',
-    path: '/calculator/compute',
-    payload: { cpu: '8', ram: '32', disk: '250' },
-  },
-  {
-    name: 'Kubernetes',
-    path: '/calculator/kubernetes',
-    payload: { workers: '3', cpuPerNode: '4', ramPerNode: '8' },
-  },
-];
+const summarySelectors = {
+  root: 'calculator-price-summary',
+  products: 'calculator-price-summary-products',
+  footer: 'calculator-price-summary-footer',
+  total: 'calculator-price-summary-footer-total',
+  copyLink: 'calculator-price-summary-footer-copy-link',
+  download: 'calculator-price-summary-footer-download',
+};
 
-test.describe('Interactive calculator templates', () => {
+test.describe('Interactive calculator widgets', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('/calculator');
-    await expect(page.getByRole('heading', { name: /price calculator/i })).toBeVisible();
+    await expect(page.getByTestId('calculator-welcome')).toBeVisible();
   });
 
-  for (const calc of calculators) {
-    test(`${calc.name} calculator updates estimate`, async ({ page }) => {
-      test.info().annotations.push({ type: 'calculator', description: calc.name });
+  test('updates counters and reads the price summary', async ({ page }) => {
+    const stepper = page.getByTestId('field-stepper__input').first();
+    const plus = page.getByTestId('field-stepper__plus-button').first();
 
-      await test.step('Open calculator', async () => {
-        await page.getByRole('link', { name: new RegExp(calc.name, 'i') }).click();
-        await expect(page).toHaveURL(new RegExp(calc.path));
-      });
-
-      await test.step('Populate form controls', async () => {
-        for (const [field, value] of Object.entries(calc.payload)) {
-          await page.getByTestId(`input-${field}`).fill(value);
-        }
-      });
-
-      await test.step('Recalculate and validate summary', async () => {
-        await page.getByRole('button', { name: /recalculate|update|apply/i }).click();
-        await expect(page.getByText(/estimated cost/i)).toBeVisible();
-        await expect(page.getByTestId('estimate-summary')).toContainText('$');
-      });
-
-      await test.step('Add to shared estimate', async () => {
-        await page.getByRole('button', { name: /add to estimate/i }).click();
-        await expect(page.getByText(/added to estimate/i)).toBeVisible();
-      });
+    await test.step('Increment resource amount', async () => {
+      const before = await stepper.inputValue();
+      await plus.click();
+      await expect(stepper).not.toHaveValue(before);
     });
-  }
+
+    await test.step('Expand and validate summary widget', async () => {
+      await page.getByTestId('calculator-price-summary-button').click();
+      await expect(page.getByTestId(summarySelectors.root)).toBeVisible();
+      await expect(page.getByTestId(summarySelectors.products)).toBeVisible();
+      await expect(page.getByTestId(summarySelectors.total)).toBeVisible();
+    });
+
+    await test.step('Trigger share/download controls', async () => {
+      await expect(page.getByTestId(summarySelectors.copyLink)).toBeVisible();
+      await expect(page.getByTestId(summarySelectors.download)).toBeVisible();
+      await page.getByTestId(summarySelectors.copyLink).click();
+      await page.getByTestId(summarySelectors.download).click();
+    });
+  });
+
+  test('shows onboarding hints for new visitors', async ({ page }) => {
+    await expect(page.getByTestId('calculator-welcome-summary')).toBeVisible();
+    await expect(page.getByTestId('calculator-welcome-step')).toContainText(/Добавить сервис/i);
+    await expect(page.getByTestId('calculator-welcome-step')).toContainText(/Настройте/i);
+  });
 });

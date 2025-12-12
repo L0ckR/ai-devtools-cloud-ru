@@ -11,7 +11,7 @@ cp config/env.example.json config/env.local.json
 ```
 
 2. Populate values:
-   - `ui.base_url` – URL for the price calculator.
+- `ui.base_url` – Cloud.ru host (tests open `/calculator`).
    - `ui.auth.email` / `ui.auth.password` – credentials for sign-in (used when storage state is missing).
    - `ui.storage_state` – path to a Playwright storage state file (skip sign-in if pre-authenticated).
    - `api.base_url` – base endpoint for Evolution Compute (`https://compute.api.cloud.ru`).
@@ -21,17 +21,18 @@ cp config/env.example.json config/env.local.json
 3. Export overrides if needed:
 
 ```bash
-export PLAYWRIGHT_BASE_URL=https://price-calculator.cloud.ru
+export PLAYWRIGHT_BASE_URL=https://cloud.ru
 export COMPUTE_API_BASE_URL=https://compute.api.cloud.ru
 export USERPLANE_API_TOKEN=***
 ```
 
 ## UI: Playwright
 
-Run Playwright tests with the provided config (override `PLAYWRIGHT_BASE_URL` / `PLAYWRIGHT_STORAGE` for your environment):
+Run Playwright tests with the provided config (override `PLAYWRIGHT_BASE_URL` / `PLAYWRIGHT_STORAGE` for your environment). The
+config targets `data-test-id` attributes exposed on https://cloud.ru/calculator:
 
 ```bash
-PLAYWRIGHT_BASE_URL=https://price-calculator.cloud.ru npx playwright test --config=playwright.config.ts --project=chromium
+PLAYWRIGHT_BASE_URL=https://cloud.ru npx playwright test --config=playwright.config.ts --project=chromium
 ```
 
 Key templates:
