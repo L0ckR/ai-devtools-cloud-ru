@@ -34,6 +34,7 @@ from .openapi_importer import (
     ResourceSummary,
 )
 from .copilot import PublishResult, TestOpsCopilot
+from .llm_client import LLMClient
 
 __all__ = [
     "AllureLabel",
@@ -58,4 +59,5 @@ __all__ = [
     "ResourceSummary",
     "PublishResult",
     "TestOpsCopilot",
+    "LLMClient",
 ]
